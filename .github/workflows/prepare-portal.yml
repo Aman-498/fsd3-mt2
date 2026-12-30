@@ -1,0 +1,28 @@
+name: Prepare campus portal
+on:
+  push:
+    branches: [aman-portal]
+    paths: ['.github/workflows/prepare-portal.yml']
+permissions:
+  contents: write
+jobs:
+  setup:
+    if: github.repository == 'Aman-498/fsd3-mt2'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the verified source tree on the demo branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF_NAME" = aman-portal
+          test -f aman-portal.zip || exit 0
+          echo '6c43bcff620f38ad77b1402f801fc124898ac6fa04ac435fa51487b9d28fe67e  aman-portal.zip' | sha256sum -c -
+          git rm -rq --ignore-unmatch -- backend frontend
+          unzip -qo aman-portal.zip
+          git rm -q -- aman-portal.zip
+          git add -f -- frontend backend README.md Dockerfile .gitignore .dockerignore
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Set up the Campus Lost and Found demo'
+          git push origin HEAD:aman-portal
